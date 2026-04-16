@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>定制花礼 - 千百度花店</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">🌸</span>
+        千百度花店
+      </a>
+      <ul class="nav-menu">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="products.html">全部商品</a></li>
+        <li><a href="custom.html" class="active">定制花礼</a></li>
+        <li><a href="orders.html">我的订单</a></li>
+        <li><a href="admin/login.html">后台管理</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="cart.html" class="cart-icon">
+          🛒
+          <span class="cart-badge" id="cartCount">0</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 定制花礼 -->
+  <section class="container" style="padding: 40px 20px;">
+    <div style="max-width: 800px; margin: 0 auto;">
+      <h2 style="text-align: center; color: var(--text-color); margin-bottom: 15px;">🎨 定制专属花礼</h2>
+      <p style="text-align: center; color: var(--text-light); margin-bottom: 40px;">
+        上传您喜欢的图片，我们为您精心设计独一无二的花束
+      </p>
+      
+      <div class="checkout-section">
+        <form onsubmit="submitCustomOrder(event)">
+          <div class="form-group">
+            <label>参考图片</label>
+            <div style="border: 2px dashed var(--border-color); border-radius: var(--radius); padding: 40px; text-align: center; background: var(--bg-light);">
+              <div style="font-size: 50px; margin-bottom: 15px;">📷</div>
+              <p style="color: var(--text-light); margin-bottom: 15px;">点击或拖拽上传图片</p>
+              <p style="font-size: 13px; color: var(--text-muted);">支持 JPG、PNG 格式，最大 5MB</p>
+              <input type="file" accept="image/*" style="margin-top: 15px;">
+            </div>
+          </div>
+          
+          <div class="form-group">
+            <label>您的称呼 *</label>
+            <input type="text" required placeholder="请输入您的姓名">
+          </div>
+          
+          <div class="form-group">
+            <label>联系电话 *</label>
+            <input type="tel" required placeholder="请输入手机号" pattern="1[3-9]\d{9}">
+          </div>
+          
+          <div class="form-group">
+            <label>定制需求描述 *</label>
+            <textarea rows="5" required placeholder="请详细描述您的定制需求，例如：&#10;- 喜欢的花材&#10;- 偏好的颜色&#10;- 预算范围&#10;- 用途（生日/表白/开业等）&#10;- 其他特殊要求"></textarea>
+          </div>
+          
+          <div class="form-group">
+            <label>期望预算</label>
+            <select>
+              <option value="">请选择预算范围</option>
+              <option value="100-200">100-200 元</option>
+              <option value="200-300">200-300 元</option>
+              <option value="300-500">300-500 元</option>
+              <option value="500-800">500-800 元</option>
+              <option value="800+">800 元以上</option>
+            </select>
+          </div>
+          
+          <div class="form-group">
+            <label>期望交付日期</label>
+            <input type="date">
+          </div>
+          
+          <button type="submit" class="submit-order-btn">
+            提交定制需求
+          </button>
+        </form>
+      </div>
+      
+      <div style="background: var(--secondary-color); padding: 25px; border-radius: var(--radius); margin-top: 30px;">
+        <h3 style="color: var(--primary-color); margin-bottom: 15px;">💡 定制流程</h3>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; text-align: center;">
+          <div>
+            <div style="font-size: 30px; margin-bottom: 10px;">📝</div>
+            <div style="font-weight: bold; margin-bottom: 5px;">1. 提交需求</div>
+            <div style="font-size: 13px; color: var(--text-light);">填写定制信息</div>
+          </div>
+          <div>
+            <div style="font-size: 30px; margin-bottom: 10px;">📞</div>
+            <div style="font-weight: bold; margin-bottom: 5px;">2. 客服沟通</div>
+            <div style="font-size: 13px; color: var(--text-light);">确认细节方案</div>
+          </div>
+          <div>
+            <div style="font-size: 30px; margin-bottom: 10px;">💰</div>
+            <div style="font-weight: bold; margin-bottom: 5px;">3. 支付定金</div>
+            <div style="font-size: 13px; color: var(--text-light);">支付 50% 定金</div>
+          </div>
+          <div>
+            <div style="font-size: 30px; margin-bottom: 10px;">🎁</div>
+            <div style="font-weight: bold; margin-bottom: 5px;">4. 配送上门</div>
+            <div style="font-size: 13px; color: var(--text-light);">按时送达</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>🌸 千百度花店</h4>
+          <p>用 AI 科技传递花的温度</p>
+        </div>
+        <div class="footer-section">
+          <h4>联系我们</h4>
+          <p>📍 上海市黄浦区南京路 100 号</p>
+          <p>📞 400-888-9999</p>
+        </div>
+        <div class="footer-section">
+          <h4>服务时间</h4>
+          <p>周一至周日 8:00-22:00</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 千百度花店 版权所有</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function submitCustomOrder(event) {
+      event.preventDefault();
+      
+      // 保存定制需求
+      const customOrders = JSON.parse(localStorage.getItem('customOrders') || '[]');
+      customOrders.unshift({
+        id: 'CUST' + Date.now(),
+        status: 'pending',
+        createdAt: new Date().toISOString()
+      });
+      localStorage.setItem('customOrders', JSON.stringify(customOrders));
+      
+      alert('✅ 定制需求已提交！\n\n我们的花艺师会在 24 小时内与您联系，确认设计方案和报价。');
+      window.location.href = 'index.html';
+    }
+  </script>
+</body>
+</html>

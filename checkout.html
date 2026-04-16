@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>确认订单 - 千百度花店</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">🌸</span>
+        千百度花店
+      </a>
+      <ul class="nav-menu">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="products.html">全部商品</a></li>
+        <li><a href="custom.html">定制花礼</a></li>
+        <li><a href="orders.html">我的订单</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- 下单页面 -->
+  <section class="checkout-page container">
+    <h2 style="margin-bottom: 30px; color: var(--text-color);">📝 确认订单</h2>
+    
+    <form id="checkoutForm" onsubmit="submitOrder(event)">
+      <div class="checkout-container">
+        <div class="checkout-main">
+          <!-- 收货信息 -->
+          <div class="checkout-section">
+            <h3>📍 收货信息</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label>收货人姓名 *</label>
+                <input type="text" name="receiverName" required placeholder="请输入姓名">
+              </div>
+              <div class="form-group">
+                <label>联系电话 *</label>
+                <input type="tel" name="phone" required placeholder="请输入手机号" pattern="1[3-9]\d{9}">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>所在地区 *</label>
+                <select name="province" required>
+                  <option value="">选择省份</option>
+                  <option value="上海市">上海市</option>
+                  <option value="北京市">北京市</option>
+                  <option value="广东省">广东省</option>
+                  <option value="浙江省">浙江省</option>
+                  <option value="江苏省">江苏省</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>详细地址 *</label>
+                <input type="text" name="address" required placeholder="街道、小区、门牌号等">
+              </div>
+            </div>
+          </div>
+
+          <!-- 配送信息 -->
+          <div class="checkout-section">
+            <h3>🚚 配送信息</h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label>送花日期 *</label>
+                <input type="date" name="deliveryDate" required id="deliveryDate">
+              </div>
+              <div class="form-group">
+                <label>配送时段</label>
+                <select name="deliveryTime">
+                  <option value="不限">不限</option>
+                  <option value="上午 (8:00-12:00)">上午 (8:00-12:00)</option>
+                  <option value="下午 (12:00-18:00)">下午 (12:00-18:00)</option>
+                  <option value="晚上 (18:00-22:00)">晚上 (18:00-22:00)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI 贺卡生成 -->
+          <div class="checkout-section ai-card-generator">
+            <h3>💌 AI 贺卡祝福 <span style="font-size: 14px; color: var(--primary-color);">（智能生成暖心祝福语）</span></h3>
+            <div class="form-row">
+              <div class="form-group">
+                <label>送花对象 *</label>
+                <select id="cardRecipient" onchange="enableGenerateBtn()">
+                  <option value="">选择对象</option>
+                  <option value="女友">女友</option>
+                  <option value="男友">男友</option>
+                  <option value="老婆">老婆</option>
+                  <option value="老公">老公</option>
+                  <option value="妈妈">妈妈</option>
+                  <option value="爸爸">爸爸</option>
+                  <option value="朋友">朋友</option>
+                  <option value="同事">同事</option>
+                  <option value="客户">客户</option>
+                  <option value="其他">其他</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>送花场景 *</label>
+                <select id="cardOccasion" onchange="enableGenerateBtn()">
+                  <option value="">选择场景</option>
+                  <option value="生日">生日</option>
+                  <option value="纪念日">纪念日</option>
+                  <option value="表白">表白</option>
+                  <option value="求婚">求婚</option>
+                  <option value="结婚">结婚</option>
+                  <option value="母亲节">母亲节</option>
+                  <option value="父亲节">父亲节</option>
+                  <option value="开业">开业</option>
+                  <option value="乔迁">乔迁</option>
+                  <option value="道歉">道歉</option>
+                  <option value="感谢">感谢</option>
+                  <option value="祝福">祝福</option>
+                  <option value="其他">其他</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-group">
+              <label>补充信息（可选）</label>
+              <input type="text" id="cardExtra" placeholder="例如：相识 3 周年、祝早日康复等">
+            </div>
+            <button type="button" class="generate-btn" id="generateCardBtn" onclick="generateAICard()" disabled>
+              ✨ AI 生成贺卡内容
+            </button>
+            <div class="card-preview">
+              <label style="display: block; margin-bottom: 10px; color: var(--text-light);">贺卡内容（可编辑）</label>
+              <textarea id="cardContent" name="cardContent" placeholder="点击 AI 生成或手动输入贺卡内容..."></textarea>
+            </div>
+          </div>
+
+          <!-- 备注 -->
+          <div class="checkout-section">
+            <h3>📝 订单备注</h3>
+            <div class="form-group">
+              <textarea name="remark" rows="3" placeholder="其他特殊要求，如：请提前电话通知、不要放价格标签等"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <!-- 订单摘要 -->
+        <div class="checkout-side">
+          <div class="order-summary">
+            <h3 style="margin-bottom: 20px;">📦 订单摘要</h3>
+            <div id="orderItems">
+              <!-- 商品列表将动态加载 -->
+            </div>
+            <div class="summary-item">
+              <span>商品金额</span>
+              <span id="subtotal">¥0</span>
+            </div>
+            <div class="summary-item">
+              <span>配送费</span>
+              <span id="deliveryFee">¥0</span>
+            </div>
+            <div class="summary-item" style="font-size: 20px; font-weight: bold; color: var(--primary-color);">
+              <span>应付总额</span>
+              <span id="total" class="summary-total">¥0</span>
+            </div>
+            <button type="submit" class="submit-order-btn">
+              提交订单
+            </button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>🌸 千百度花店</h4>
+          <p>用 AI 科技传递花的温度</p>
+        </div>
+        <div class="footer-section">
+          <h4>联系我们</h4>
+          <p>📍 上海市黄浦区南京路 100 号</p>
+          <p>📞 400-888-9999</p>
+        </div>
+        <div class="footer-section">
+          <h4>服务时间</h4>
+          <p>周一至周日 8:00-22:00</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 千百度花店 版权所有</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script src="js/ai.js"></script>
+  <script>
+    let cartItems = [];
+    let products = [];
+    let total = 0;
+
+    document.addEventListener('DOMContentLoaded', function() {
+      // 设置最小日期为今天
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('deliveryDate').setAttribute('min', today);
+      document.getElementById('deliveryDate').value = today;
+
+      loadCheckout();
+    });
+
+    function loadCheckout() {
+      fetch('data/products.json')
+        .then(res => res.json())
+        .then(data => {
+          products = data.products;
+          cartItems = JSON.parse(localStorage.getItem('cart') || '[]');
+          
+          if (cartItems.length === 0) {
+            alert('购物车是空的');
+            window.location.href = 'cart.html';
+            return;
+          }
+          
+          renderOrderSummary();
+        });
+    }
+
+    function renderOrderSummary() {
+      const itemsContainer = document.getElementById('orderItems');
+      let subtotal = 0;
+      
+      itemsContainer.innerHTML = cartItems.map(item => {
+        const product = products.find(p => p.id === item.id);
+        if (!product) return '';
+        
+        const itemTotal = product.price * item.quantity;
+        subtotal += itemTotal;
+        
+        return `
+          <div style="display: flex; gap: 10px; margin-bottom: 15px; padding-bottom: 15px; border-bottom: 1px solid var(--border-color);">
+            <img src="${product.image}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;">
+            <div style="flex: 1;">
+              <div style="font-size: 14px; margin-bottom: 5px;">${product.name}</div>
+              <div style="font-size: 13px; color: var(--text-light);">¥${product.price} × ${item.quantity}</div>
+            </div>
+            <div style="color: var(--primary-color); font-weight: bold;">¥${itemTotal}</div>
+          </div>
+        `;
+      }).join('');
+      
+      // 计算配送费（满 200 包邮）
+      const deliveryFee = subtotal >= 200 ? 0 : 15;
+      total = subtotal + deliveryFee;
+      
+      document.getElementById('subtotal').textContent = '¥' + subtotal;
+      document.getElementById('deliveryFee').textContent = '¥' + deliveryFee;
+      document.getElementById('total').textContent = '¥' + total;
+    }
+
+    function enableGenerateBtn() {
+      const recipient = document.getElementById('cardRecipient').value;
+      const occasion = document.getElementById('cardOccasion').value;
+      const btn = document.getElementById('generateCardBtn');
+      btn.disabled = !(recipient && occasion);
+    }
+
+    function generateAICard() {
+      const recipient = document.getElementById('cardRecipient').value;
+      const occasion = document.getElementById('cardOccasion').value;
+      const extra = document.getElementById('cardExtra').value;
+      
+      if (!recipient || !occasion) {
+        alert('请选择送花对象和场景');
+        return;
+      }
+      
+      const prompt = `写给${recipient}的${occasion}贺卡祝福语${extra ? '，' + extra : ''}`;
+      
+      // 调用 AI 生成
+      generateAIGreetingCard(recipient, occasion, extra).then(content => {
+        document.getElementById('cardContent').value = content;
+        showNotification('✅ 贺卡内容已生成');
+      }).catch(err => {
+        // 降级方案
+        const fallbackContent = generateFallbackCard(recipient, occasion);
+        document.getElementById('cardContent').value = fallbackContent;
+        showNotification('✅ 贺卡内容已生成');
+      });
+    }
+
+    function generateFallbackCard(recipient, occasion) {
+      const templates = {
+        '女友生日': '亲爱的，生日快乐！愿这束花带去我最深的爱意，陪你度过每一个美好的日子。爱你~',
+        '女友纪念日': '纪念日快乐！感谢有你相伴的每一天，愿我们的爱情如这鲜花般美丽绽放。',
+        '老婆生日': '老婆，生日快乐！谢谢你为这个家的付出，愿你永远年轻美丽，我爱你！',
+        '老婆纪念日': '亲爱的老婆，结婚纪念日快乐！一路有你，是我今生最大的幸运。',
+        '妈妈母亲节': '妈妈，母亲节快乐！感谢您的养育之恩，愿您健康长寿，永远幸福！',
+        '妈妈生日': '妈妈，生日快乐！您的爱如春风般温暖，愿您笑口常开，健康平安！',
+        '朋友生日': '生日快乐！愿这束花带去我最真挚的祝福，友谊长存，幸福常伴！',
+        '朋友开业': '开业大吉！祝生意兴隆，财源广进，前程似锦！',
+        '表白': '遇见你是我最大的幸运，愿这束花代表我的心意，你愿意做我的另一半吗？',
+        '求婚': '亲爱的，嫁给我好吗？愿用一生守护你，陪你走过每一个春夏秋冬。',
+        '默认': '愿这束花带去我最真挚的祝福，祝你幸福快乐每一天！'
+      };
+      
+      const key = recipient + occasion;
+      return templates[key] || templates['默认'];
+    }
+
+    function submitOrder(event) {
+      event.preventDefault();
+      
+      const form = event.target;
+      const formData = new FormData(form);
+      
+      // 验证购物车
+      if (cartItems.length === 0) {
+        alert('购物车是空的');
+        return;
+      }
+      
+      // 创建订单
+      const order = {
+        id: 'ORD' + Date.now(),
+        items: cartItems.map(item => {
+          const product = products.find(p => p.id === item.id);
+          return {
+            id: item.id,
+            name: product.name,
+            price: product.price,
+            quantity: item.quantity,
+            image: product.image
+          };
+        }),
+        receiver: {
+          name: formData.get('receiverName'),
+          phone: formData.get('phone'),
+          province: formData.get('province'),
+          address: formData.get('address')
+        },
+        delivery: {
+          date: formData.get('deliveryDate'),
+          time: formData.get('deliveryTime')
+        },
+        card: {
+          recipient: document.getElementById('cardRecipient').value,
+          occasion: document.getElementById('cardOccasion').value,
+          content: document.getElementById('cardContent').value
+        },
+        remark: formData.get('remark'),
+        total: total,
+        status: 'pending',
+        createdAt: new Date().toISOString()
+      };
+      
+      // 保存订单
+      const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+      orders.unshift(order);
+      localStorage.setItem('orders', JSON.stringify(orders));
+      
+      // 保存订单 ID 用于支付页
+      localStorage.setItem('currentOrderId', order.id);
+      
+      // 清空购物车
+      localStorage.removeItem('cart');
+      
+      // 跳转支付
+      window.location.href = 'payment.html';
+    }
+
+    function showNotification(message) {
+      const div = document.createElement('div');
+      div.style.cssText = `
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        background: linear-gradient(135deg, #52C41A, #73D13D);
+        color: white;
+        padding: 15px 25px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 9999;
+      `;
+      div.textContent = message;
+      document.body.appendChild(div);
+      setTimeout(() => div.remove(), 2000);
+    }
+  </script>
+</body>
+</html>

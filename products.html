@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>全部商品 - 千百度花店</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">🌸</span>
+        千百度花店
+      </a>
+      <ul class="nav-menu">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="products.html" class="active">全部商品</a></li>
+        <li><a href="custom.html">定制花礼</a></li>
+        <li><a href="orders.html">我的订单</a></li>
+        <li><a href="admin/login.html">后台管理</a></li>
+      </ul>
+      <div class="nav-actions">
+        <div class="search-box">
+          <input type="text" placeholder="搜索花束..." id="searchInput">
+          <button onclick="searchProducts()">🔍</button>
+        </div>
+        <a href="cart.html" class="cart-icon">
+          🛒
+          <span class="cart-badge" id="cartCount">0</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 商品列表 -->
+  <section class="categories container">
+    <h3>🌺 全部商品</h3>
+    <div class="category-tabs">
+      <button class="category-tab active" onclick="filterProducts('all')">全部</button>
+      <button class="category-tab" onclick="filterProducts('生日花束')">🎂 生日花束</button>
+      <button class="category-tab" onclick="filterProducts('表白花束')">💕 表白花束</button>
+      <button class="category-tab" onclick="filterProducts('开业花篮')">🎉 开业花篮</button>
+      <button class="category-tab" onclick="filterProducts('家居鲜花')">🏠 家居鲜花</button>
+    </div>
+    <div class="products-grid" id="productsGrid">
+      <!-- 商品将动态加载 -->
+    </div>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>🌸 千百度花店</h4>
+          <p>用 AI 科技传递花的温度</p>
+        </div>
+        <div class="footer-section">
+          <h4>联系我们</h4>
+          <p>📍 上海市黄浦区南京路 100 号</p>
+          <p>📞 400-888-9999</p>
+        </div>
+        <div class="footer-section">
+          <h4>服务时间</h4>
+          <p>周一至周日 8:00-22:00</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 千百度花店 版权所有</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      loadProducts();
+      updateCartCount();
+    });
+
+    function loadProducts(category = 'all') {
+      fetch('data/products.json')
+        .then(res => res.json())
+        .then(data => {
+          const products = category === 'all' 
+            ? data.products 
+            : data.products.filter(p => p.category === category);
+          
+          const grid = document.getElementById('productsGrid');
+          grid.innerHTML = products.map(p => `
+            <div class="product-card" onclick="location.href='product-detail.html?id=${p.id}'">
+              <img src="${p.image}" alt="${p.name}">
+              <div class="product-info">
+                <h4>${p.name}</h4>
+                <p class="description">${p.description}</p>
+                <div class="price-row">
+                  <span class="price">¥${p.price}</span>
+                  <span class="original-price">¥${p.originalPrice}</span>
+                  <span class="sales">已售${p.sales}</span>
+                </div>
+                <button class="add-to-cart-btn" onclick="event.stopPropagation(); addToCart(${p.id})">
+                  🛒 加入购物车
+                </button>
+              </div>
+            </div>
+          `).join('');
+        });
+    }
+
+    function filterProducts(category) {
+      document.querySelectorAll('.category-tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      event.target.classList.add('active');
+      loadProducts(category);
+    }
+
+    function searchProducts() {
+      const keyword = document.getElementById('searchInput').value.trim();
+      if (!keyword) {
+        loadProducts('all');
+        return;
+      }
+      
+      fetch('data/products.json')
+        .then(res => res.json())
+        .then(data => {
+          const products = data.products.filter(p => 
+            p.name.includes(keyword) || p.description.includes(keyword)
+          );
+          
+          const grid = document.getElementById('productsGrid');
+          if (products.length === 0) {
+            grid.innerHTML = `
+              <div class="empty-state" style="grid-column: 1/-1;">
+                <div class="empty-state-icon">🔍</div>
+                <h3>未找到相关商品</h3>
+                <p>试试其他关键词吧~</p>
+              </div>
+            `;
+          } else {
+            grid.innerHTML = products.map(p => `
+              <div class="product-card" onclick="location.href='product-detail.html?id=${p.id}'">
+                <img src="${p.image}" alt="${p.name}">
+                <div class="product-info">
+                  <h4>${p.name}</h4>
+                  <p class="description">${p.description}</p>
+                  <div class="price-row">
+                    <span class="price">¥${p.price}</span>
+                    <span class="original-price">¥${p.originalPrice}</span>
+                    <span class="sales">已售${p.sales}</span>
+                  </div>
+                  <button class="add-to-cart-btn" onclick="event.stopPropagation(); addToCart(${p.id})">
+                    🛒 加入购物车
+                  </button>
+                </div>
+              </div>
+            `).join('');
+          }
+        });
+    }
+
+    function addToCart(productId, quantity = 1) {
+      let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      const existing = cart.find(item => item.id === productId);
+      
+      if (existing) {
+        existing.quantity += quantity;
+      } else {
+        cart.push({ id: productId, quantity });
+      }
+      
+      localStorage.setItem('cart', JSON.stringify(cart));
+      updateCartCount();
+      showNotification('✅ 已加入购物车');
+    }
+
+    function updateCartCount() {
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+      document.getElementById('cartCount').textContent = count;
+    }
+
+    function showNotification(message) {
+      const div = document.createElement('div');
+      div.style.cssText = `
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        background: linear-gradient(135deg, #52C41A, #73D13D);
+        color: white;
+        padding: 15px 25px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 9999;
+      `;
+      div.textContent = message;
+      document.body.appendChild(div);
+      setTimeout(() => div.remove(), 2000);
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>千百度花店 - AI 赋能的温馨花店</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">🌸</span>
+        千百度花店
+      </a>
+      <ul class="nav-menu">
+        <li><a href="index.html" class="active">首页</a></li>
+        <li><a href="products.html">全部商品</a></li>
+        <li><a href="custom.html">定制花礼</a></li>
+        <li><a href="orders.html">我的订单</a></li>
+        <li><a href="admin/login.html">后台管理</a></li>
+      </ul>
+      <div class="nav-actions">
+        <div class="store-info">
+          <span>📍 上海市黄浦区南京路 100 号</span>
+          <span>📞 400-888-9999</span>
+        </div>
+        <a href="cart.html" class="cart-icon">
+          🛒
+          <span class="cart-badge" id="cartCount">0</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 轮播 Banner -->
+  <section class="banner">
+    <div class="banner-slide active">
+      <div class="banner-content">
+        <h2>🌹 用花语表达爱意</h2>
+        <p>每一束花都承载着一份深情，让千百度为您传递美好</p>
+        <a href="products.html" class="banner-btn">立即选购</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- AI 智能选花 -->
+  <section class="container">
+    <div class="ai-selector">
+      <span class="ai-icon">🤖</span>
+      <h3>AI 智能选花助手</h3>
+      <p style="text-align: center; color: #666; margin-bottom: 20px;">告诉我想送给谁，AI 为您推荐最合适的花束</p>
+      <div class="ai-input-group">
+        <input type="text" id="aiSelectInput" placeholder="例如：送女友生日、送老婆纪念日、送朋友开业...">
+        <button onclick="aiSelectFlowers()">✨ AI 推荐</button>
+      </div>
+      <div class="ai-quick-tags">
+        <span class="ai-quick-tag" onclick="quickSelect('送女友生日')">🎁 送女友生日</span>
+        <span class="ai-quick-tag" onclick="quickSelect('送老婆纪念日')">💑 送老婆纪念日</span>
+        <span class="ai-quick-tag" onclick="quickSelect('送妈妈母亲节')">👩 送妈妈母亲节</span>
+        <span class="ai-quick-tag" onclick="quickSelect('送朋友开业')">🎉 送朋友开业</span>
+        <span class="ai-quick-tag" onclick="quickSelect('表白求婚')">💍 表白求婚</span>
+        <span class="ai-quick-tag" onclick="quickSelect('家居装饰')">🏠 家居装饰</span>
+      </div>
+      <div class="ai-recommendations" id="aiRecommendations">
+        <!-- AI 推荐结果将动态插入 -->
+      </div>
+    </div>
+  </section>
+
+  <!-- 商品分类 -->
+  <section class="categories container">
+    <h3>🌺 精选花礼</h3>
+    <div class="category-tabs">
+      <button class="category-tab active" onclick="filterProducts('all')">全部</button>
+      <button class="category-tab" onclick="filterProducts('生日花束')">🎂 生日花束</button>
+      <button class="category-tab" onclick="filterProducts('表白花束')">💕 表白花束</button>
+      <button class="category-tab" onclick="filterProducts('开业花篮')">🎉 开业花篮</button>
+      <button class="category-tab" onclick="filterProducts('家居鲜花')">🏠 家居鲜花</button>
+    </div>
+    <div class="products-grid" id="productsGrid">
+      <!-- 商品将动态加载 -->
+    </div>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>🌸 千百度花店</h4>
+          <p>用 AI 科技传递花的温度</p>
+          <p>让每一份心意都完美表达</p>
+        </div>
+        <div class="footer-section">
+          <h4>联系我们</h4>
+          <p>📍 上海市黄浦区南京路 100 号</p>
+          <p>📞 400-888-9999</p>
+          <p>📧 service@qianbaihua.com</p>
+          <p>💬 微信公众号：千百度花店</p>
+        </div>
+        <div class="footer-section">
+          <h4>服务时间</h4>
+          <p>周一至周日 8:00-22:00</p>
+          <p>全年无休</p>
+          <p>支持全国配送</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 千百度花店 版权所有 | AI 赋能传统花店创新实践</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- AI 客服 -->
+  <div class="ai-chatbot">
+    <div class="chatbot-window" id="chatbotWindow">
+      <div class="chatbot-header">
+        <h4>🤖 AI 客服助手</h4>
+        <button class="chatbot-close" onclick="toggleChatbot()">×</button>
+      </div>
+      <div class="chatbot-messages" id="chatbotMessages">
+        <div class="chatbot-message">
+          <div class="message-avatar">🤖</div>
+          <div class="message-content">
+            您好！我是千百度花店的 AI 客服助手，有什么可以帮您的吗？
+          </div>
+        </div>
+      </div>
+      <div class="chatbot-input">
+        <input type="text" id="chatbotInput" placeholder="输入您的问题..." onkeypress="if(event.keyCode==13) sendChatMessage()">
+        <button onclick="sendChatMessage()">➤</button>
+      </div>
+    </div>
+    <button class="chatbot-toggle" onclick="toggleChatbot()">💬</button>
+  </div>
+
+  <script src="js/app.js"></script>
+  <script src="js/ai.js"></script>
+  <script>
+    // 页面加载时初始化
+    document.addEventListener('DOMContentLoaded', function() {
+      loadProducts();
+      updateCartCount();
+      startBanner();
+    });
+
+    // 轮播图
+    function startBanner() {
+      const slides = document.querySelectorAll('.banner-slide');
+      let current = 0;
+      setInterval(() => {
+        slides[current].classList.remove('active');
+        current = (current + 1) % slides.length;
+        slides[current].classList.add('active');
+      }, 5000);
+    }
+
+    // 加载商品
+    function loadProducts(category = 'all') {
+      fetch('data/products.json')
+        .then(res => res.json())
+        .then(data => {
+          const products = category === 'all' 
+            ? data.products 
+            : data.products.filter(p => p.category === category);
+          
+          const grid = document.getElementById('productsGrid');
+          grid.innerHTML = products.map(p => `
+            <div class="product-card" onclick="location.href='product-detail.html?id=${p.id}'">
+              <img src="${p.image}" alt="${p.name}">
+              <div class="product-info">
+                <h4>${p.name}</h4>
+                <p class="description">${p.description}</p>
+                <div class="price-row">
+                  <span class="price">¥${p.price}</span>
+                  <span class="original-price">¥${p.originalPrice}</span>
+                  <span class="sales">已售${p.sales}</span>
+                </div>
+                <button class="add-to-cart-btn" onclick="event.stopPropagation(); addToCart(${p.id})">
+                  🛒 加入购物车
+                </button>
+              </div>
+            </div>
+          `).join('');
+        });
+    }
+
+    // 筛选商品
+    function filterProducts(category) {
+      document.querySelectorAll('.category-tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      event.target.classList.add('active');
+      loadProducts(category);
+    }
+
+    // AI 选花
+    function quickSelect(text) {
+      document.getElementById('aiSelectInput').value = text;
+      aiSelectFlowers();
+    }
+
+    function aiSelectFlowers() {
+      const input = document.getElementById('aiSelectInput').value.trim();
+      if (!input) {
+        alert('请输入选花需求，例如：送女友生日');
+        return;
+      }
+
+      // 调用 AI 推荐
+      getAIRecommendations(input).then(recommendations => {
+        displayRecommendations(recommendations);
+      }).catch(err => {
+        // 降级方案：随机推荐
+        fallbackRecommendations(input);
+      });
+    }
+
+    function displayRecommendations(recommendations) {
+      const container = document.getElementById('aiRecommendations');
+      container.innerHTML = recommendations.map(r => `
+        <div class="recommendation-card" onclick="location.href='product-detail.html?id=${r.id}'">
+          <img src="${r.image}" alt="${r.name}">
+          <h4>${r.name}</h4>
+          <div class="price">¥${r.price}</div>
+          <div class="reason">${r.reason}</div>
+        </div>
+      `).join('');
+      container.classList.add('show');
+      
+      // 滚动到推荐区域
+      container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function fallbackRecommendations(input) {
+      fetch('data/products.json')
+        .then(res => res.json())
+        .then(data => {
+          const shuffled = data.products.sort(() => 0.5 - Math.random());
+          const recommendations = shuffled.slice(0, 3).map(p => ({
+            ...p,
+            reason: `根据您的"${input}"需求，这款${p.category}很适合哦！`
+          }));
+          displayRecommendations(recommendations);
+        });
+    }
+
+    // 购物车
+    function addToCart(productId, quantity = 1) {
+      let cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      const existing = cart.find(item => item.id === productId);
+      
+      if (existing) {
+        existing.quantity += quantity;
+      } else {
+        cart.push({ id: productId, quantity });
+      }
+      
+      localStorage.setItem('cart', JSON.stringify(cart));
+      updateCartCount();
+      
+      // 显示提示
+      showNotification('✅ 已加入购物车');
+    }
+
+    function updateCartCount() {
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+      document.getElementById('cartCount').textContent = count;
+    }
+
+    function showNotification(message) {
+      const div = document.createElement('div');
+      div.style.cssText = `
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        background: linear-gradient(135deg, #52C41A, #73D13D);
+        color: white;
+        padding: 15px 25px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 9999;
+        animation: slideIn 0.3s ease;
+      `;
+      div.textContent = message;
+      document.body.appendChild(div);
+      setTimeout(() => div.remove(), 2000);
+    }
+
+    // AI 客服
+    function toggleChatbot() {
+      const window = document.getElementById('chatbotWindow');
+      window.classList.toggle('show');
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById('chatbotInput');
+      const message = input.value.trim();
+      if (!message) return;
+
+      const messagesContainer = document.getElementById('chatbotMessages');
+      
+      // 添加用户消息
+      messagesContainer.innerHTML += `
+        <div class="chatbot-message user">
+          <div class="message-avatar">👤</div>
+          <div class="message-content">${message}</div>
+        </div>
+      `;
+
+      input.value = '';
+      messagesContainer.scrollTop = messagesContainer.scrollHeight;
+
+      // AI 回复
+      setTimeout(() => {
+        const reply = getChatbotReply(message);
+        messagesContainer.innerHTML += `
+          <div class="chatbot-message">
+            <div class="message-avatar">🤖</div>
+            <div class="message-content">${reply}</div>
+          </div>
+        `;
+        messagesContainer.scrollTop = messagesContainer.scrollHeight;
+      }, 500);
+    }
+
+    function getChatbotReply(message) {
+      const keywords = {
+        '配送': '我们支持全国配送，上海市区当日达，其他城市 2-3 天送达。配送费用根据距离计算，下单时会自动显示哦~',
+        '价格': '我们的花束价格从 98 元到 888 元不等，具体价格可以在商品页面查看。经常有优惠活动，记得关注哦！',
+        '定制': '支持定制花礼！您可以在"定制花礼"页面上传图片，我们会根据您的需求精心设计~',
+        '支付': '支持微信支付和支付宝支付，下单后在支付页面选择您方便的方式即可~',
+        '售后': '如有任何问题，请在订单页面申请售后，我们会第一时间处理。鲜花问题 24 小时内反馈有效哦~',
+        '地址': '我们的门店在上海市黄浦区南京路 100 号，欢迎到店选购！',
+        '电话': '客服热线：400-888-9999，服务时间：8:00-22:00',
+        '默认': '感谢您的咨询！如需人工服务，请拨打 400-888-9999，我可以帮您解答常见问题~'
+      };
+
+      for (const [key, reply] of Object.entries(keywords)) {
+        if (message.includes(key)) {
+          return reply;
+        }
+      }
+      return keywords['默认'];
+    }
+  </script>
+</body>
+</html>

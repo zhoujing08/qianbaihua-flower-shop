@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的订单 - 千百度花店</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">🌸</span>
+        千百度花店
+      </a>
+      <ul class="nav-menu">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="products.html">全部商品</a></li>
+        <li><a href="custom.html">定制花礼</a></li>
+        <li><a href="orders.html" class="active">我的订单</a></li>
+        <li><a href="admin/login.html">后台管理</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="cart.html" class="cart-icon">
+          🛒
+          <span class="cart-badge" id="cartCount">0</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 订单列表 -->
+  <section class="orders-page container">
+    <h2 style="margin-bottom: 30px; color: var(--text-color);">📦 我的订单</h2>
+    
+    <div class="order-tabs">
+      <button class="order-tab active" onclick="filterOrders('all')">全部</button>
+      <button class="order-tab" onclick="filterOrders('pending')">待支付</button>
+      <button class="order-tab" onclick="filterOrders('completed')">已完成</button>
+      <button class="order-tab" onclick="filterOrders('cancelled')">已取消</button>
+    </div>
+    
+    <div id="ordersList">
+      <!-- 订单列表将动态加载 -->
+    </div>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>🌸 千百度花店</h4>
+          <p>用 AI 科技传递花的温度</p>
+        </div>
+        <div class="footer-section">
+          <h4>联系我们</h4>
+          <p>📍 上海市黄浦区南京路 100 号</p>
+          <p>📞 400-888-9999</p>
+        </div>
+        <div class="footer-section">
+          <h4>服务时间</h4>
+          <p>周一至周日 8:00-22:00</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 千百度花店 版权所有</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    let allOrders = [];
+
+    document.addEventListener('DOMContentLoaded', function() {
+      loadOrders();
+      updateCartCount();
+    });
+
+    function loadOrders() {
+      allOrders = JSON.parse(localStorage.getItem('orders') || '[]');
+      renderOrders('all');
+    }
+
+    function filterOrders(status) {
+      document.querySelectorAll('.order-tab').forEach(tab => {
+        tab.classList.remove('active');
+      });
+      event.target.classList.add('active');
+      renderOrders(status);
+    }
+
+    function renderOrders(filter) {
+      const container = document.getElementById('ordersList');
+      
+      let orders = allOrders;
+      if (filter !== 'all') {
+        orders = orders.filter(o => o.status === filter);
+      }
+      
+      if (orders.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">📦</div>
+            <h3>暂无订单</h3>
+            <p>快去选购心仪的花束吧~</p>
+            <button class="btn-primary" onclick="location.href='products.html'" style="margin-top: 20px; padding: 12px 30px;">
+              去选购
+            </button>
+          </div>
+        `;
+        return;
+      }
+      
+      container.innerHTML = orders.map(order => {
+        const statusMap = {
+          'pending': { text: '待支付', class: 'pending' },
+          'completed': { text: '已完成', class: 'completed' },
+          'cancelled': { text: '已取消', class: 'cancelled' }
+        };
+        
+        const status = statusMap[order.status] || { text: order.status, class: '' };
+        const firstItem = order.items[0];
+        
+        return `
+          <div class="order-card">
+            <div class="order-header">
+              <div>
+                <div class="order-no">订单号：${order.id}</div>
+                <div style="font-size: 13px; color: var(--text-light); margin-top: 5px;">
+                  下单时间：${new Date(order.createdAt).toLocaleString('zh-CN')}
+                </div>
+              </div>
+              <span class="order-status ${status.class}">${status.text}</span>
+            </div>
+            
+            <div class="order-items">
+              <div class="order-item">
+                <img src="${firstItem.image}" alt="${firstItem.name}">
+                <div class="order-item-info">
+                  <h4>${firstItem.name}</h4>
+                  <div class="price">¥${firstItem.price} × ${firstItem.quantity}</div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="order-footer">
+              <div class="order-total">
+                共${order.items.length}件商品，合计：<span>¥${order.total}</span>
+              </div>
+              <div class="order-actions">
+                ${order.status === 'pending' ? `
+                  <button class="order-actions btn-pay" onclick="payOrder('${order.id}')">立即支付</button>
+                  <button class="order-actions btn-cancel" onclick="cancelOrder('${order.id}')">取消订单</button>
+                ` : ''}
+                ${order.status === 'completed' ? `
+                  <button class="order-actions btn-edit" onclick="viewOrderDetail('${order.id}')" style="background: #E6F7FF; color: #1890FF;">
+                    查看详情
+                  </button>
+                  <button class="order-actions btn-edit" onclick="reorder('${order.id}')" style="background: #F6FFED; color: #52C41A;">
+                    再次购买
+                  </button>
+                ` : ''}
+              </div>
+            </div>
+            
+            ${order.card && order.card.content ? `
+              <div style="margin-top: 15px; padding: 15px; background: var(--secondary-color); border-radius: 8px; font-family: 'KaiTi', '楷体', serif; font-size: 14px; line-height: 1.6;">
+                <strong>💌 贺卡内容：</strong><br>
+                ${order.card.content}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function payOrder(orderId) {
+      localStorage.setItem('currentOrderId', orderId);
+      window.location.href = 'payment.html';
+    }
+
+    function cancelOrder(orderId) {
+      if (!confirm('确定要取消这个订单吗？')) return;
+      
+      const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+      const orderIndex = orders.findIndex(o => o.id === orderId);
+      
+      if (orderIndex !== -1) {
+        orders[orderIndex].status = 'cancelled';
+        localStorage.setItem('orders', JSON.stringify(orders));
+        loadOrders();
+        showNotification('订单已取消');
+      }
+    }
+
+    function viewOrderDetail(orderId) {
+      alert('订单详情功能开发中...');
+    }
+
+    function reorder(orderId) {
+      const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+      const order = orders.find(o => o.id === orderId);
+      
+      if (order) {
+        const cart = order.items.map(item => ({
+          id: item.id,
+          quantity: item.quantity
+        }));
+        
+        localStorage.setItem('cart', JSON.stringify(cart));
+        window.location.href = 'checkout.html';
+        showNotification('✅ 已加入购物车');
+      }
+    }
+
+    function updateCartCount() {
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+      document.getElementById('cartCount').textContent = count;
+    }
+
+    function showNotification(message) {
+      const div = document.createElement('div');
+      div.style.cssText = `
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        background: linear-gradient(135deg, #52C41A, #73D13D);
+        color: white;
+        padding: 15px 25px;
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        z-index: 9999;
+      `;
+      div.textContent = message;
+      document.body.appendChild(div);
+      setTimeout(() => div.remove(), 2000);
+    }
+  </script>
+</body>
+</html>

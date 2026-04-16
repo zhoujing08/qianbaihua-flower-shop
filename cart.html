@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>购物车 - 千百度花店</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">🌸</span>
+        千百度花店
+      </a>
+      <ul class="nav-menu">
+        <li><a href="index.html">首页</a></li>
+        <li><a href="products.html">全部商品</a></li>
+        <li><a href="custom.html">定制花礼</a></li>
+        <li><a href="orders.html">我的订单</a></li>
+        <li><a href="admin/login.html">后台管理</a></li>
+      </ul>
+      <div class="nav-actions">
+        <a href="cart.html" class="cart-icon">
+          🛒
+          <span class="cart-badge" id="cartCount">0</span>
+        </a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 购物车 -->
+  <section class="cart-page container">
+    <h2 style="margin-bottom: 30px; color: var(--text-color);">🛒 购物车</h2>
+    <div class="cart-container" id="cartContainer">
+      <!-- 购物车内容将动态加载 -->
+    </div>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-content">
+        <div class="footer-section">
+          <h4>🌸 千百度花店</h4>
+          <p>用 AI 科技传递花的温度</p>
+        </div>
+        <div class="footer-section">
+          <h4>联系我们</h4>
+          <p>📍 上海市黄浦区南京路 100 号</p>
+          <p>📞 400-888-9999</p>
+        </div>
+        <div class="footer-section">
+          <h4>服务时间</h4>
+          <p>周一至周日 8:00-22:00</p>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <p>© 2026 千百度花店 版权所有</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/app.js"></script>
+  <script>
+    let cartItems = [];
+    let products = [];
+
+    document.addEventListener('DOMContentLoaded', function() {
+      loadCart();
+    });
+
+    function loadCart() {
+      // 加载商品数据
+      fetch('data/products.json')
+        .then(res => res.json())
+        .then(data => {
+          products = data.products;
+          
+          // 加载购物车
+          cartItems = JSON.parse(localStorage.getItem('cart') || '[]');
+          renderCart();
+          updateCartCount();
+        });
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cartContainer');
+      
+      if (cartItems.length === 0) {
+        container.innerHTML = `
+          <div class="empty-state">
+            <div class="empty-state-icon">🛒</div>
+            <h3>购物车是空的</h3>
+            <p>快去选购心仪的花束吧~</p>
+            <button class="btn-primary" onclick="location.href='products.html'" style="margin-top: 20px; padding: 12px 30px;">
+              去选购
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      // 计算总价
+      const total = cartItems.reduce((sum, item) => {
+        const product = products.find(p => p.id === item.id);
+        return sum + (product ? product.price * item.quantity : 0);
+      }, 0);
+
+      container.innerHTML = `
+        <div class="cart-header">
+          <div></div>
+          <div>商品信息</div>
+          <div>单价</div>
+          <div>数量</div>
+          <div>操作</div>
+        </div>
+        ${cartItems.map((item, index) => {
+          const product = products.find(p => p.id === item.id);
+          if (!product) return '';
+          
+          const itemTotal = product.price * item.quantity;
+          
+          return `
+            <div class="cart-item">
+              <div>
+                <input type="checkbox" checked onchange="toggleItem(${index})">
+              </div>
+              <div style="display: flex; align-items: center; gap: 15px;">
+                <img src="${product.image}" alt="${product.name}">
+                <div class="cart-item-info">
+                  <h4>${product.name}</h4>
+                  <div class="price">¥${product.price}</div>
+                </div>
+              </div>
+              <div class="price">¥${product.price}</div>
+              <div class="cart-quantity">
+                <button onclick="updateQuantity(${index}, -1)">-</button>
+                <input type="number" value="${item.quantity}" min="1" onchange="updateQuantityInput(${index}, this.value)">
+                <button onclick="updateQuantity(${index}, 1)">+</button>
+              </div>
+              <div class="cart-item-total">¥${itemTotal}</div>
+              <div class="cart-item-actions">
+                <button class="cart-item-delete" onclick="removeItem(${index})">删除</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+        <div class="cart-footer">
+          <div class="cart-total">
+            合计：<span>¥${total}</span>
+          </div>
+          <button class="checkout-btn" onclick="checkout()">去结算</button>
+        </div>
+      `;
+    }
+
+    function toggleItem(index) {
+      // 预留全选功能
+    }
+
+    function updateQuantity(index, delta) {
+      const item = cartItems[index];
+      const product = products.find(p => p.id === item.id);
+      
+      const newQuantity = Math.max(1, Math.min(product.stock, item.quantity + delta));
+      item.quantity = newQuantity;
+      
+      saveCart();
+      renderCart();
+    }
+
+    function updateQuantityInput(index, value) {
+      const item = cartItems[index];
+      const product = products.find(p => p.id === item.id);
+      
+      const newQuantity = Math.max(1, Math.min(product.stock, parseInt(value) || 1));
+      item.quantity = newQuantity;
+      
+      saveCart();
+      renderCart();
+    }
+
+    function removeItem(index) {
+      cartItems.splice(index, 1);
+      saveCart();
+      renderCart();
+      updateCartCount();
+    }
+
+    function saveCart() {
+      localStorage.setItem('cart', JSON.stringify(cartItems));
+    }
+
+    function checkout() {
+      if (cartItems.length === 0) {
+        alert('购物车是空的');
+        return;
+      }
+      window.location.href = 'checkout.html';
+    }
+
+    function updateCartCount() {
+      const count = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+      document.getElementById('cartCount').textContent = count;
+    }
+  </script>
+</body>
+</html>

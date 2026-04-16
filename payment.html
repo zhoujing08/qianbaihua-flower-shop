@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>支付订单 - 千百度花店</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 导航栏 -->
+  <nav class="navbar">
+    <div class="container">
+      <a href="index.html" class="logo">
+        <span class="logo-icon">🌸</span>
+        千百度花店
+      </a>
+    </div>
+  </nav>
+
+  <!-- 支付页面 -->
+  <section class="payment-page container">
+    <div class="payment-container">
+      <h2>💳 确认支付</h2>
+      
+      <div class="payment-amount">
+        <div class="label">支付金额</div>
+        <div class="amount" id="payAmount">¥0</div>
+      </div>
+      
+      <div class="payment-methods">
+        <div class="payment-method selected" onclick="selectPayment('wechat')" id="wechatMethod">
+          <div style="font-size: 50px; margin-bottom: 10px;">💚</div>
+          <p>微信支付</p>
+        </div>
+        <div class="payment-method" onclick="selectPayment('alipay')" id="alipayMethod">
+          <div style="font-size: 50px; margin-bottom: 10px;">💙</div>
+          <p>支付宝</p>
+        </div>
+      </div>
+      
+      <div style="background: #FFF7E6; padding: 15px; border-radius: 8px; margin-bottom: 25px; font-size: 14px; color: #666;">
+        🔒 安全提示：此为演示环境，支付为模拟操作，不会真实扣款
+      </div>
+      
+      <button class="confirm-payment-btn" onclick="confirmPayment()">
+        确认支付
+      </button>
+      
+      <div style="text-align: center; margin-top: 20px;">
+        <a href="orders.html" style="color: var(--text-light); font-size: 14px;">返回订单列表</a>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    let selectedMethod = 'wechat';
+    let orderAmount = 0;
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const orderId = localStorage.getItem('currentOrderId');
+      if (!orderId) {
+        alert('未找到订单信息');
+        window.location.href = 'orders.html';
+        return;
+      }
+      
+      const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+      const order = orders.find(o => o.id === orderId);
+      
+      if (!order) {
+        alert('订单不存在');
+        window.location.href = 'orders.html';
+        return;
+      }
+      
+      orderAmount = order.total;
+      document.getElementById('payAmount').textContent = '¥' + orderAmount;
+    });
+
+    function selectPayment(method) {
+      selectedMethod = method;
+      document.getElementById('wechatMethod').classList.toggle('selected', method === 'wechat');
+      document.getElementById('alipayMethod').classList.toggle('selected', method === 'alipay');
+    }
+
+    function confirmPayment() {
+      // 模拟支付处理
+      const btn = document.querySelector('.confirm-payment-btn');
+      btn.disabled = true;
+      btn.textContent = '支付处理中...';
+      
+      setTimeout(() => {
+        // 更新订单状态
+        const orderId = localStorage.getItem('currentOrderId');
+        const orders = JSON.parse(localStorage.getItem('orders') || '[]');
+        const orderIndex = orders.findIndex(o => o.id === orderId);
+        
+        if (orderIndex !== -1) {
+          orders[orderIndex].status = 'completed';
+          orders[orderIndex].paidAt = new Date().toISOString();
+          orders[orderIndex].paymentMethod = selectedMethod;
+          localStorage.setItem('orders', JSON.stringify(orders));
+        }
+        
+        // 清除当前订单
+        localStorage.removeItem('currentOrderId');
+        
+        // 显示支付成功
+        showPaymentSuccess();
+      }, 1500);
+    }
+
+    function showPaymentSuccess() {
+      document.querySelector('.payment-container').innerHTML = `
+        <div style="text-align: center; padding: 40px 20px;">
+          <div style="font-size: 80px; margin-bottom: 20px;">✅</div>
+          <h2 style="color: var(--success-color); margin-bottom: 15px;">支付成功！</h2>
+          <p style="color: var(--text-light); margin-bottom: 30px;">
+            感谢您的订购，我们会尽快为您配送鲜花
+          </p>
+          <div style="background: var(--bg-light); padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+            <p style="font-size: 14px; color: var(--text-light);">订单已支付完成</p>
+            <p style="font-size: 18px; color: var(--primary-color); font-weight: bold; margin-top: 10px;">
+              金额：¥${orderAmount}
+            </p>
+          </div>
+          <button class="btn-primary" onclick="location.href='orders.html'" style="padding: 15px 50px; font-size: 16px;">
+            查看订单
+          </button>
+          <br>
+          <a href="index.html" style="display: inline-block; margin-top: 15px; color: var(--primary-color);">
+            返回首页
+          </a>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
